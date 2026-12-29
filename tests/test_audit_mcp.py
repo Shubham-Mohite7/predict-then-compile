@@ -175,6 +175,36 @@ def test_latest_tag_is_flagged():
     assert any("latest on every start" in n for n in notes)
 
 
+@pytest.mark.parametrize(
+    "command, args, expected_note",
+    [
+        ("npx.cmd", ["-y", "some-mcp"], "runs some-mcp unpinned"),
+        ("uvx.exe", ["some-mcp"], "runs some-mcp unpinned"),
+        ("cmd", ["/c", "npx", "-y", "some-mcp"], "runs some-mcp unpinned"),
+        ("cmd.exe", ["/c", "npx.cmd", "-y", "some-mcp"], "runs some-mcp unpinned"),
+        ("C:\\Windows\\System32\\cmd.exe", ["/C", "npx.cmd", "-y", "some-mcp@latest"], "latest on every start"),
+    ],
+)
+def test_windows_launchers_flag_unpinned_or_latest_packages(command, args, expected_note):
+    record, notes = assess("x", {"command": command, "args": args})
+    assert record["risk_severity"] == 3
+    assert any(expected_note in n for n in notes)
+
+
+@pytest.mark.parametrize(
+    "command, args",
+    [
+        ("npx.cmd", ["-y", "some-mcp@1.2.3"]),
+        ("cmd", ["/c", "npx", "-y", "some-mcp@1.2.3"]),
+        ("cmd", ["/c", "echo", "hello"]),
+        ("cmd", ["/c"]),
+    ],
+)
+def test_windows_launchers_allow_pinned_or_non_runner(command, args):
+    _, notes = assess("x", {"command": command, "args": args})
+    assert notes == []
+
+
 def test_non_dict_server_entry_does_not_crash(tmp_path, capsys):
     path = tmp_path / "mcp.json"
     path.write_text(json.dumps({"mcpServers": {"broken": "oops"}}), encoding="utf-8")

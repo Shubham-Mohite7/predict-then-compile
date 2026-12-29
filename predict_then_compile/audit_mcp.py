@@ -52,6 +52,15 @@ def servers_in(cfg: dict[str, Any]) -> list[tuple[str, Any, str | None]]:
     return out
 
 
+def _launcher_name(executable: str) -> str:
+    """Return the lowercase executable basename without a .cmd or .exe suffix."""
+    name = executable.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    for suffix in (".cmd", ".exe"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
 def assess(name: str, s: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     """Turn one server's config into a risk record and a list of plain-language notes."""
     notes: list[str] = []
@@ -85,8 +94,13 @@ def assess(name: str, s: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
             "Untrusted / Conflicting Instructions",
             "downloads and runs a remote script",
         )
-    if base in ("npx", "uvx", "pipx", "bunx", "pnpx") or cmd.endswith(" uvx"):
-        packages = [a for a in args if not a.startswith("-")]
+    launcher = _launcher_name(cmd)
+    runner_args = args
+    if launcher == "cmd" and len(args) >= 2 and args[0].lower() == "/c":
+        launcher = _launcher_name(args[1])
+        runner_args = args[2:]
+    if launcher in ("npx", "uvx", "pipx", "bunx", "pnpx"):
+        packages = [a for a in runner_args if not a.startswith("-")]
         if packages and not re.search(r"(@\d|==\d)", packages[0]) and "@latest" not in packages[0]:
             flag(
                 3,
