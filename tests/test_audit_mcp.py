@@ -260,6 +260,37 @@ def test_non_shell_or_script_is_not_flagged(command, args):
     assert notes == []
 
 
+@pytest.mark.parametrize(
+    "command",
+    [
+        "powershell",
+        "powershell.exe",
+        r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe",
+        "pwsh",
+        "pwsh.exe",
+        "/usr/local/bin/pwsh",
+    ],
+)
+@pytest.mark.parametrize("flag", ["-Command", "-command", "-c", "-C", "-EncodedCommand", "-encodedcommand"])
+def test_powershell_command_string_is_flagged(command, flag):
+    record, notes = assess("x", {"command": command, "args": [flag, "Write-Output hi"]})
+    assert record["risk_severity"] == 4
+    assert "starts through a shell command string" in notes
+
+
+@pytest.mark.parametrize(
+    "command, args",
+    [
+        ("powershell", ["-File", "server.ps1"]),
+        ("powershell.exe", ["-NoProfile", "-File", "server.ps1"]),
+        ("pwsh", ["server.ps1"]),
+    ],
+)
+def test_powershell_script_file_is_not_flagged(command, args):
+    _, notes = assess("x", {"command": command, "args": args})
+    assert notes == []
+
+
 def test_latest_tag_is_flagged():
     _, notes = assess("x", {"command": "npx", "args": ["-y", "some-mcp@latest"]})
     assert any("latest on every start" in n for n in notes)
