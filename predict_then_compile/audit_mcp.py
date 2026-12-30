@@ -30,7 +30,10 @@ from .policy_compiler import DEFAULT_POLICY_PATH
 
 SECRET_KEY = re.compile(r"(token|secret|password|passwd|api[_-]?key|credential|private[_-]?key)", re.IGNORECASE)
 SECRET_HEADERS = {"authorization", "proxy-authorization", "cookie"}
-PLACEHOLDER = re.compile(r"^(\$\{.*\}|<.*>|\*+|x+|your[_-].*|changeme|)$", re.IGNORECASE)
+PLACEHOLDER = re.compile(
+    r"^(\$\{.*\}|\$[A-Za-z0-9_]+|%[A-Za-z0-9_]+%|\$env:[A-Za-z0-9_]+|<.*>|\*+|x+|your[_-].*|changeme|)$",
+    re.IGNORECASE,
+)
 BROAD_PATH = re.compile(
     r"^(/|~|~[/\\]|/home/[^/]+/?|/Users/[^/]+/?|/root/?"
     r"|\$HOME/?|\$\{HOME\}/?|%USERPROFILE%[/\\]?"

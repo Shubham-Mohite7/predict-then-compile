@@ -179,10 +179,12 @@ def test_non_project_config_omits_project_field(sample, capsys):
 
 
 def test_placeholder_secret_is_not_flagged():
-    _, notes = assess("x", {"command": "uvx", "args": ["pkg==1.0"], "env": {"API_KEY": "${API_KEY}"}})
-    assert notes == []
-    _, notes = assess("x", {"command": "uvx", "args": ["pkg==1.0"], "env": {"API_KEY": "<your key>"}})
-    assert notes == []
+    for val in ("${API_KEY}", "<your key>", "$GITHUB_TOKEN", "%GITHUB_TOKEN%", "$env:GITHUB_TOKEN"):
+        _, notes = assess("x", {"command": "uvx", "args": ["pkg==1.0"], "env": {"API_KEY": val}})
+        assert notes == [], val
+    for literal in ("abc$TOKEN", "ghp_realLookingSecret12345"):
+        _, notes = assess("x", {"command": "uvx", "args": ["pkg==1.0"], "env": {"GITHUB_TOKEN": literal}})
+        assert any("secret written in plain text" in n for n in notes), literal
 
 
 @pytest.mark.parametrize(
