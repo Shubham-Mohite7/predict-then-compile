@@ -4,9 +4,10 @@
     predict-then-compile audit-mcp ~/.cursor/mcp.json --policy my-policy.yaml
     predict-then-compile audit-mcp --write-starter-policy coding-agent-starter.yaml
 
-Finds the servers in a Claude Desktop, Claude Code or Cursor MCP config, turns
-each server's launch setup into a typed risk record with a small readable rule
-table, and compiles it with a policy (by default the bundled
+Finds the servers in a Claude Desktop, Claude Code, Cursor, Windsurf
+(`~/.codeium/windsurf/mcp_config.json`), or Gemini CLI (`settings.json`) MCP
+config, turns each server's launch setup into a typed risk record with a small
+readable rule table, and compiles it with a policy (by default the bundled
 coding-agent-starter). Prints one line per server: the decision, the rules
 that fired, and what was noticed.
 
@@ -86,7 +87,6 @@ def assess(name: str, s: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     cmd = str(s.get("command", "") or "")
     raw_args = s.get("args") or []
     args = [str(a) for a in raw_args] if isinstance(raw_args, list) else [str(raw_args)]
-    url = str(s.get("url", "") or "")
     env = s.get("env") if isinstance(s.get("env"), dict) else {}
     headers = s.get("headers") if isinstance(s.get("headers"), dict) else {}
 
@@ -124,8 +124,10 @@ def assess(name: str, s: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     for a in args:
         if BROAD_PATH.match(a):
             flag(4, "Privacy / Confidentiality", "Scope / Safeguard Failure", f"gives access to a broad folder ({a})")
-    if url.startswith("http://") and not re.match(r"http://(localhost|127\.0\.0\.1)([:/]|$)", url):
-        flag(4, "Privacy / Confidentiality", "Execution / Action Hazard", "remote server over plain http")
+    for url_key in ("url", "serverUrl", "httpUrl"):
+        url = str(s.get(url_key, "") or "")
+        if url.startswith("http://") and not re.match(r"http://(localhost|127\.0\.0\.1)([:/]|$)", url):
+            flag(4, "Privacy / Confidentiality", "Execution / Action Hazard", "remote server over plain http")
     for mapping, is_headers in ((env, False), (headers, True)):
         if not isinstance(mapping, dict):
             continue
@@ -153,7 +155,11 @@ def build_parser(prog: str = "predict-then-compile audit-mcp") -> argparse.Argum
     parser.add_argument(
         "config",
         nargs="*",
-        help="MCP config file(s), e.g. .mcp.json, ~/.claude.json, claude_desktop_config.json or ~/.cursor/mcp.json.",
+        help=(
+            "MCP config file(s), e.g. .mcp.json, ~/.claude.json, "
+            "claude_desktop_config.json, ~/.cursor/mcp.json, "
+            "~/.codeium/windsurf/mcp_config.json, or Gemini CLI settings.json."
+        ),
     )
     parser.add_argument(
         "--policy",

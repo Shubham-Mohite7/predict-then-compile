@@ -246,6 +246,27 @@ def test_localhost_http_is_not_flagged():
     assert any("plain http" in n for n in notes)
 
 
+@pytest.mark.parametrize("url_key", ["url", "serverUrl", "httpUrl"])
+def test_remote_plain_http_url_keys_are_flagged(url_key):
+    record, notes = assess("remote", {url_key: "http://example.com/mcp"})
+    assert record["risk_severity"] == 4
+    assert "remote server over plain http" in notes
+
+
+@pytest.mark.parametrize("url_key", ["url", "serverUrl", "httpUrl"])
+def test_localhost_and_https_url_keys_stay_clean(url_key):
+    for endpoint in ("http://localhost:8000/mcp", "http://127.0.0.1:8000/mcp", "https://example.com/mcp"):
+        record, notes = assess("remote", {url_key: endpoint})
+        assert record["risk_severity"] == 1
+        assert notes == []
+
+
+def test_multiple_plain_http_url_keys_are_each_checked():
+    record, notes = assess("remote", {"url": "http://localhost:8000/mcp", "serverUrl": "http://example.com/mcp"})
+    assert record["risk_severity"] == 4
+    assert notes == ["remote server over plain http"]
+
+
 @pytest.mark.parametrize("command", ["sh", "bash", "zsh", "/bin/sh", "/usr/bin/bash", "/bin/zsh"])
 @pytest.mark.parametrize("flag", ["-c", "-lc"])
 def test_shell_command_string_is_flagged(command, flag):
