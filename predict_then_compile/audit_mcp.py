@@ -113,6 +113,9 @@ def assess(name: str, s: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     if launcher == "cmd" and len(args) >= 2 and args[0].lower() == "/c":
         launcher = _launcher_name(args[1])
         runner_args = args[2:]
+    if launcher in ("pnpm", "yarn") and runner_args[:1] == ["dlx"]:
+        launcher = "npx"
+        runner_args = runner_args[1:]
     if launcher in ("npx", "uvx", "pipx", "bunx", "pnpx"):
         packages = [a for a in runner_args if not a.startswith("-")]
         if packages and not re.search(r"(@\d|==\d)", packages[0]) and "@latest" not in packages[0]:

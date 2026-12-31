@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+- `audit-mcp` now flags unpinned packages and `@latest` with `pnpm dlx` and `yarn dlx`.
+
 ## 2.5.0 - 2026-12-29
 
 Most of this release came from outside contributors. Thanks to everyone who sent a pull request, a policy pack, or a bug report since 2.4.0.
