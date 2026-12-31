@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+- Add `--jsonl` to print one compact JSON object per line from a `--records` batch (#96).
+
 - `audit-mcp` now flags unpinned packages and `@latest` with `pnpm dlx` and `yarn dlx`.
 - `audit-mcp` now reads JSONC MCP configs with comments and trailing commas, including VS Code's `.vscode/mcp.json`.
 
