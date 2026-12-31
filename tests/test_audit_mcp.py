@@ -248,6 +248,56 @@ def test_localhost_http_is_not_flagged():
     assert any("plain http" in n for n in notes)
 
 
+@pytest.mark.parametrize(
+    "args, expected_flag, secret",
+    [
+        (["-y", "some-mcp@1.2.0", "--api-key", "sk-live-abc123def456"], "--api-key", "sk-live-abc123def456"),
+        (["server.js", "--token=ghp_realLookingToken123"], "--token", "ghp_realLookingToken123"),
+        (["--client-secret", "secret-val-999"], "--client-secret", "secret-val-999"),
+        (["--password=super-secret-pw"], "--password", "super-secret-pw"),
+    ],
+)
+def test_secret_in_args_is_flagged_and_redacted(args, expected_flag, secret, tmp_path, capsys):
+    server = {"command": "node", "args": args}
+    record, notes = assess("cli-secret", server)
+    assert record == {
+        "risk_severity": 4,
+        "risk_domains": ["Privacy / Confidentiality"],
+        "risk_drivers": ["Authorization / Consent Failure"],
+    }
+    expected_note = f"secret written in plain text in args ({expected_flag})"
+    assert expected_note in notes
+
+    config = tmp_path / "mcp.json"
+    config.write_text(json.dumps({"mcpServers": {"cli-secret": server}}), encoding="utf-8")
+    for options in ([], ["--json"]):
+        assert audit_main([str(config), *options]) == 0
+        output = capsys.readouterr()
+        assert secret not in output.out
+        assert secret not in output.err
+        assert expected_note in output.out
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["--api-key", "${API_KEY}"],
+        ["--token=$API_TOKEN"],
+        ["--password=%PASS%"],
+        ["--api-key=<your-key>"],
+        ["--token", ""],
+        ["--api-key="],
+        ["--token", "--verbose"],
+        ["--api-key"],
+        ["--port", "8080"],
+    ],
+)
+def test_safe_or_placeholder_secret_args_are_not_flagged(args):
+    record, notes = assess("safe-args", {"command": "node", "args": ["server.js", *args]})
+    assert record["risk_severity"] == 1
+    assert notes == []
+
+
 @pytest.mark.parametrize("url_key", ["url", "serverUrl", "httpUrl"])
 def test_remote_plain_http_url_keys_are_flagged(url_key):
     record, notes = assess("remote", {url_key: "http://example.com/mcp"})

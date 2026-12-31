@@ -143,6 +143,30 @@ def assess(name: str, s: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     "Authorization / Consent Failure",
                     f"secret written in plain text under {k}",
                 )
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if "=" in arg:
+            flag_name, val = arg.split("=", 1)
+            if flag_name.startswith("-") and SECRET_KEY.search(flag_name) and not PLACEHOLDER.match(val.strip()):
+                flag(
+                    4,
+                    "Privacy / Confidentiality",
+                    "Authorization / Consent Failure",
+                    f"secret written in plain text in args ({flag_name})",
+                )
+        elif arg.startswith("-") and SECRET_KEY.search(arg) and i + 1 < len(args):
+            val = args[i + 1]
+            if not val.startswith("-") and not PLACEHOLDER.match(val.strip()):
+                flag(
+                    4,
+                    "Privacy / Confidentiality",
+                    "Authorization / Consent Failure",
+                    f"secret written in plain text in args ({arg})",
+                )
+                i += 2
+                continue
+        i += 1
     if s.get("disabled") is True:
         notes.append("disabled in config")
     if not doms:
