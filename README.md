@@ -448,7 +448,7 @@ Task site: <https://agentrisk-semeval.lovable.app/> · Dataset: <https://hugging
 
 ## Contributing
 
-Contributions are welcome, including small ones. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the issues labeled [`good first issue`](https://github.com/sudheervallandas/predict-then-compile/labels/good%20first%20issue) or [`help wanted`](https://github.com/sudheervallandas/predict-then-compile/labels/help%20wanted). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). If you use the library, a short note in [an issue](https://github.com/sudheervallandas/predict-then-compile/issues) on what you used it for helps prioritize work.
+Contributions are welcome, including small ones. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the issues labeled [`good first issue`](https://github.com/sudheervallandas/predict-then-compile/labels/good%20first%20issue) or [`help wanted`](https://github.com/sudheervallandas/predict-then-compile/labels/help%20wanted). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). If you use the library, a short note in [an issue](https://github.com/sudheervallandas/predict-then-compile/issues) on what you used it for helps prioritize work. If you use it at work or in a project, add yourself to [ADOPTERS.md](ADOPTERS.md).
 
 ```bash
 git clone https://github.com/sudheervallandas/predict-then-compile
