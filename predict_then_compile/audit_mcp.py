@@ -24,6 +24,7 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qsl, urlsplit
 
 from .hooks import DEFAULT_HOOK_POLICY, load_hook_policy
 from .policy_compiler import DEFAULT_POLICY_PATH
@@ -184,6 +185,19 @@ def assess(name: str, s: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
         url = str(s.get(url_key, "") or "")
         if url.startswith("http://") and not re.match(r"http://(localhost|127\.0\.0\.1)([:/]|$)", url):
             flag(4, "Privacy / Confidentiality", "Execution / Action Hazard", "remote server over plain http")
+        if "?" in url:
+            try:
+                query = urlsplit(url).query
+            except ValueError:
+                query = ""
+            for qk, qv in parse_qsl(query, keep_blank_values=True):
+                if SECRET_KEY.search(qk) and not PLACEHOLDER.match(qv.strip()):
+                    flag(
+                        4,
+                        "Privacy / Confidentiality",
+                        "Authorization / Consent Failure",
+                        f"secret written in plain text in the {url_key} ({qk})",
+                    )
     for mapping, is_headers in ((env, False), (headers, True)):
         if not isinstance(mapping, dict):
             continue

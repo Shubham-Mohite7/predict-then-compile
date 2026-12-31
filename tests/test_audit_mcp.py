@@ -319,6 +319,52 @@ def test_multiple_plain_http_url_keys_are_each_checked():
     assert notes == ["remote server over plain http"]
 
 
+@pytest.mark.parametrize(
+    "url_key, query_key, secret",
+    [
+        ("url", "api_key", "sk-example-query-secret-123"),
+        ("serverUrl", "token", "tok-example-query-secret-456"),
+        ("httpUrl", "access_token", "acc-example-query-secret-789"),
+    ],
+)
+def test_secret_in_url_query_is_flagged_and_redacted(url_key, query_key, secret, tmp_path, capsys):
+    server = {url_key: f"https://example.com/mcp?{query_key}={secret}&region=us"}
+    record, notes = assess("remote", server)
+    assert record == {
+        "risk_severity": 4,
+        "risk_domains": ["Privacy / Confidentiality"],
+        "risk_drivers": ["Authorization / Consent Failure"],
+    }
+    expected_note = f"secret written in plain text in the {url_key} ({query_key})"
+    assert notes == [expected_note]
+
+    config = tmp_path / "mcp.json"
+    config.write_text(json.dumps({"mcpServers": {"remote": server}}), encoding="utf-8")
+    for options in ([], ["--json"]):
+        assert audit_main([str(config), *options]) == 0
+        output = capsys.readouterr()
+        assert secret not in output.out
+        assert secret not in output.err
+        assert expected_note in output.out
+
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "https://example.com/mcp?api_key=${API_KEY}",
+        "https://example.com/mcp?token=$API_TOKEN",
+        "https://example.com/mcp?api_key=<your-key>",
+        "https://example.com/mcp?api_key=",
+        "https://example.com/mcp?region=us",
+        "https://example.com/mcp?region=us&mode=fast",
+    ],
+)
+def test_url_query_placeholders_and_normal_params_are_not_flagged(endpoint):
+    record, notes = assess("remote", {"url": endpoint})
+    assert record["risk_severity"] == 1
+    assert notes == []
+
+
 @pytest.mark.parametrize("command", ["sh", "bash", "zsh", "/bin/sh", "/usr/bin/bash", "/bin/zsh"])
 @pytest.mark.parametrize("flag", ["-c", "-lc"])
 def test_shell_command_string_is_flagged(command, flag):
