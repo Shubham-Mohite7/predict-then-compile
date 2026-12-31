@@ -9,7 +9,7 @@ import sys
 import pytest
 
 from predict_then_compile import HARM_DOMAINS, INTERVENTIONS, RISK_DRIVERS, cli, load_bundled_policy
-from predict_then_compile.policy_diff import policy_diff, risk_grid
+from predict_then_compile.policy_diff import main as diff_main, policy_diff, risk_grid
 
 
 def _cli(*args, **kwargs):
@@ -206,8 +206,14 @@ def test_cli_help_and_diff_help(capsys):
         cli.main(["diff", "--help"])
     assert diff_exc.value.code == 0
     diff_help = capsys.readouterr().out
+    assert "usage: predict-then-compile diff" in diff_help
     assert "old" in diff_help
     assert "new" in diff_help
+
+    with pytest.raises(SystemExit) as standalone_exc:
+        diff_main(["--help"])
+    assert standalone_exc.value.code == 0
+    assert "usage: predict-then-compile-diff" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("output_args", [[], ["--json"]])

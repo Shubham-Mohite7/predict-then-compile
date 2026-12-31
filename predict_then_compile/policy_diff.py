@@ -118,9 +118,9 @@ def _non_negative_int(value: str) -> int:
     return parsed
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, prog: str = "predict-then-compile-diff") -> int:
     parser = argparse.ArgumentParser(
-        prog="predict-then-compile-diff",
+        prog=prog,
         description="Compare policy decisions across a fixed, data-free risk grid.",
     )
     parser.add_argument("old", help="Old bundled policy name or YAML/JSON file path.")

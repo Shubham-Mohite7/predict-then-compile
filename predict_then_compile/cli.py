@@ -191,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
             return audit_main(argv[1:])
         from .policy_diff import main as diff_main
 
-        return diff_main(argv[1:])
+        return diff_main(argv[1:], prog="predict-then-compile diff")
     args = parse_args(argv)
     try:
         compiler = _load_policy(args.policy, strict=not args.no_strict)
