@@ -364,6 +364,24 @@ def test_powershell_script_file_is_not_flagged(command, args):
     assert notes == []
 
 
+@pytest.mark.parametrize(
+    "command, args, expected_note",
+    [
+        ("pnpm", ["dlx", "some-mcp"], "runs some-mcp unpinned"),
+        ("yarn", ["dlx", "some-mcp@latest"], "latest on every start"),
+        ("cmd", ["/c", "pnpm.cmd", "dlx", "some-mcp"], "runs some-mcp unpinned"),
+        ("yarn", ["dlx", "some-mcp@1.2.0"], None),
+        ("pnpm", ["install", "some-mcp"], None),
+    ],
+)
+def test_dlx_package_pinning(command, args, expected_note):
+    _, notes = assess("x", {"command": command, "args": args})
+    if expected_note is None:
+        assert notes == []
+    else:
+        assert any(expected_note in n for n in notes)
+
+
 def test_latest_tag_is_flagged():
     _, notes = assess("x", {"command": "npx", "args": ["-y", "some-mcp@latest"]})
     assert any("latest on every start" in n for n in notes)
