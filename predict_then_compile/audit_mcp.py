@@ -310,7 +310,11 @@ def main(argv: list[str] | None = None, *, fail_on_flagged: bool = False, prog: 
             print(f"error: cannot read {c} ({exc})", file=sys.stderr)
             return 2
         for name, server, project in servers_in(cfg):
-            record, notes = assess(str(name), server if isinstance(server, dict) else {})
+            if isinstance(server, dict):
+                record, notes = assess(str(name), server)
+            else:
+                record, notes = assess(str(name), {})
+                notes.append("entry is not a JSON object, so nothing was checked")
             result = compiler.compile(**record, speech_act="tool_or_action")
             row: dict[str, Any] = {
                 "config": c,

@@ -465,9 +465,20 @@ def test_windows_launchers_allow_pinned_or_non_runner(command, args):
 
 def test_non_dict_server_entry_does_not_crash(tmp_path, capsys):
     path = tmp_path / "mcp.json"
-    path.write_text(json.dumps({"mcpServers": {"broken": "oops"}}), encoding="utf-8")
+    path.write_text(
+        json.dumps({"mcpServers": {"broken": "oops", "empty": None}}),
+        encoding="utf-8",
+    )
     assert audit_main([str(path)]) == 0
-    assert "broken: Proceed" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "broken: Proceed" in out
+    assert "empty: Proceed" in out
+    assert out.count("entry is not a JSON object, so nothing was checked") == 2
+
+    assert audit_main([str(path), "--json"]) == 0
+    rows = rows_by_server(capsys.readouterr().out)
+    assert rows["broken"]["notes"] == ["entry is not a JSON object, so nothing was checked"]
+    assert rows["empty"]["notes"] == ["entry is not a JSON object, so nothing was checked"]
 
 
 def test_jsonc_comments_and_trailing_commas(tmp_path, capsys):
