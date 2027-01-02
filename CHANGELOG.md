@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+- Strict validation rejects a `policy_id` that isn't a string, such as `[payments]` or `2`,
+  instead of turning it into text. `strict=False` keeps the old behavior (#100).
 - Add `--jsonl` to print one compact JSON object per line from a `--records` batch (#96).
 
 - `audit-mcp` now flags unpinned packages and `@latest` with `pnpm dlx` and `yarn dlx`.
