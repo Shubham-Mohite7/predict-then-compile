@@ -6,12 +6,27 @@ The point is to catch policy changes that quietly flip a decision. If someone ed
 
 ## Usage
 
+Use the root action (listed on the GitHub Marketplace):
+
+```yaml
+- uses: actions/checkout@v4
+- uses: sudheervallandas/predict-then-compile@main
+  with:
+    records: tests/risk-records.json
+    policy: policies/our-policy.yaml      # or a bundled name: illustrative-v1, enterprise-strict-demo
+    allow: |
+      Proceed
+      Seek Information
+```
+
+The subpath form is also kept working for existing callers:
+
 ```yaml
 - uses: actions/checkout@v4
 - uses: sudheervallandas/predict-then-compile/action@main
   with:
     records: tests/risk-records.json
-    policy: policies/our-policy.yaml      # or a bundled name: illustrative-v1, enterprise-strict-demo
+    policy: policies/our-policy.yaml
     allow: |
       Proceed
       Seek Information
@@ -43,7 +58,7 @@ A full workflow is in [examples/workflow.yml](examples/workflow.yml).
 | `policy` | Bundled policy name or a .yaml, .yml or .json policy file | `illustrative-v1` |
 | `allow` | Interventions that pass, one per line or comma separated | `Proceed` |
 | `fail` | `false` reports decisions without failing the step | `true` |
-| `package-version` | predict-then-compile version from PyPI | `2.3.0` |
+| `package-version` | predict-then-compile version from PyPI | `2.5.0` |
 | `python-version` | Python used to run it (3.9 or newer) | `3.12` |
 | `working-directory` | Where `records` and `policy` paths start from | `.` |
 
@@ -59,6 +74,6 @@ A full workflow is in [examples/workflow.yml](examples/workflow.yml).
 
 ## Limits
 
-This checks records you already have. It does not run a model to predict them. It is alpha like the library, and I have tested the script locally on Python 3.9 and 3.12, not yet on a GitHub-hosted runner.
+This checks records you already have. It does not run a model to predict them. It is alpha like the library, and `.github/workflows/action.yml` runs both the root and `action/` paths on `action/examples/records.json` in CI.
 
 Apache-2.0.

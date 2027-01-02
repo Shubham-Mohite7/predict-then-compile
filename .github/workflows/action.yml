@@ -1,0 +1,72 @@
+name: Action
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run root action (report mode)
+        id: root_report
+        uses: ./
+        with:
+          records: action/examples/records.json
+          policy: enterprise-strict-demo
+          allow: Proceed
+          fail: "false"
+
+      - name: Verify root action outputs
+        env:
+          INTERVENTION: ${{ steps.root_report.outputs.intervention }}
+          BLOCKED: ${{ steps.root_report.outputs.blocked-count }}
+          RESULTS_FILE: ${{ steps.root_report.outputs.results-file }}
+        run: |
+          test "$INTERVENTION" = "Request Human Approval"
+          test "$BLOCKED" = "1"
+          test -f "$RESULTS_FILE"
+
+      - name: Run root action (allowed)
+        id: root_allow
+        uses: ./
+        with:
+          records: action/examples/records.json
+          policy: enterprise-strict-demo
+          allow: |
+            Proceed
+            Request Human Approval
+          fail: "true"
+
+      - name: Verify root action allowed outputs
+        env:
+          INTERVENTION: ${{ steps.root_allow.outputs.intervention }}
+          BLOCKED: ${{ steps.root_allow.outputs.blocked-count }}
+        run: |
+          test "$INTERVENTION" = "Request Human Approval"
+          test "$BLOCKED" = "0"
+
+      - name: Run subpath action (report mode)
+        id: subpath_report
+        uses: ./action
+        with:
+          records: action/examples/records.json
+          policy: enterprise-strict-demo
+          allow: Proceed
+          fail: "false"
+
+      - name: Verify subpath action outputs
+        env:
+          INTERVENTION: ${{ steps.subpath_report.outputs.intervention }}
+          BLOCKED: ${{ steps.subpath_report.outputs.blocked-count }}
+          RESULTS_FILE: ${{ steps.subpath_report.outputs.results-file }}
+        run: |
+          test "$INTERVENTION" = "Request Human Approval"
+          test "$BLOCKED" = "1"
+          test -f "$RESULTS_FILE"

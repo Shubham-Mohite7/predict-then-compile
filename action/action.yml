@@ -29,7 +29,7 @@ inputs:
   package-version:
     description: "predict-then-compile version to install from PyPI."
     required: false
-    default: "2.3.0"
+    default: "2.5.0"
   python-version:
     description: "Python version used to run the compiler (3.9 or newer)."
     required: false
