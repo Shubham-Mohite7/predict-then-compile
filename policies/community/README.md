@@ -33,3 +33,4 @@ The packs here are demonstrations written by contributors. They are not complian
 | [sql-agent.md](sql-agent.md) | `sql-agent-demo` | AI agents that query and modify SQL databases |
 | [email-agent.md](email-agent.md) | `email-agent-demo` | AI agents that read, draft, send, or forward emails and messages |
 | [calendar-agent.md](calendar-agent.md) | `calendar-agent-demo` | AI agents that schedule, invite, reschedule, cancel, and share calendar meetings |
+| [browser-agent.md](browser-agent.md) | `browser-agent-demo` | AI agents that browse websites, fill forms, authenticate, post publicly, and submit payments |

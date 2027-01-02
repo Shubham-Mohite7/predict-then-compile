@@ -74,6 +74,24 @@
       },
       "added_on": "2026-12-29",
       "first_release": "v2.5.0"
+    },
+    {
+      "file": "browser-agent.md",
+      "name": "Browser-automation agent policy",
+      "policy_id": "browser-agent-demo",
+      "purpose": "AI agents that browse websites, click controls, fill forms, authenticate, post content, and submit transactions on behalf of a user.",
+      "author": {
+        "name": "Shubham Mohite",
+        "github": "Shubham-Mohite7",
+        "as_written": "Shubham Mohite (@Shubham-Mohite7)"
+      },
+      "added_by": {
+        "pull_request": null,
+        "commit": null,
+        "note": "Added in this pull request."
+      },
+      "added_on": "2027-01-02",
+      "first_release": null
     }
   ]
 }
